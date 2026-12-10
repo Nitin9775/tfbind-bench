@@ -1,0 +1,9 @@
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+scikit-learn>=1.3
+matplotlib>=3.8
+tabulate>=0.9      # markdown tables in scripts/run_real.py
+pyfaidx>=0.8       # real-data run: fetch windows from the genome FASTA
+torch>=2.1         # optional: CNN model (CPU is enough)
+pytest>=8

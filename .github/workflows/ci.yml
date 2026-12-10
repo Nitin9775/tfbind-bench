@@ -1,0 +1,29 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install (CPU PyTorch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[real,dev]" tabulate
+      - name: Unit and integration tests
+        run: pytest -q -m "not slow"
+      - name: Smoke-test the real-data pipeline on a synthetic genome
+        run: |
+          python scripts/make_toy_genome.py --out toy_data --n-chrom 10 --chrom-len 200000 --peaks-per-chrom 120
+          python scripts/run_real.py --peaks toy_data/toy_peaks.narrowPeak --genome toy_data/toy_genome.fa \
+            --name toy --jaspar toy_data/toy_motif.jaspar --motif-width 18 --top-peaks 1200 --no-cnn --out toy_results
+          test -s toy_results/real_toy/summary.md

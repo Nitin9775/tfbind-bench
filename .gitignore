@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+logs/
+toy_data/
+toy_results/
+# large downloads for the real-data run: keep out of git
+data/
+*.fa
+*.fa.fai
+*.fa.gz
+*.bed.gz
+*.narrowPeak
+*.narrowPeak.gz
