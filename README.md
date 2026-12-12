@@ -14,10 +14,10 @@ peaks differ from background in ways (GC content) that have nothing to do with b
 Everything is evaluated against **GC-matched negatives** and, in simulation, against a **known
 planted motif**, so "the model recovered the motif" is something that can be measured.
 
-> **Status of the evidence.** All results below are on *simulated* ChIP-seq data with synthetic
-> motifs: they show what the methods can and cannot do under controlled conditions. Real-data
-> results come from `scripts/run_real.py` and are reported in their own section, which is empty
-> until that has been run.
+> **Status of the evidence.** The key findings below are on *simulated* ChIP-seq data with
+> synthetic motifs: they show what the methods can and cannot do under controlled conditions.
+> One real dataset has been run so far, CTCF in K562 (ENCODE, GRCh38); see
+> [Real-data results](#real-data-results).
 
 ## Key findings (simulation)
 
@@ -83,9 +83,64 @@ GC-matched), 3 seeds × {independent, dependent} motif = 6 runs per fraction. Fu
 ## Real-data results
 
 <!-- REAL-DATA-RESULTS:START -->
-**Not yet run.** Run `scripts/run_real.py` (instructions below) and paste the generated
-`results/real_<name>/summary.md` here. Until then no claim in this repository is made about real
-transcription factors.
+### CTCF in K562
+
+Input: an ENCODE CTCF ChIP-seq narrowPeak file for K562 (GRCh38), the 6,000 strongest peaks
+by signalValue, 200 bp around each summit; JASPAR `MA0139.1` as the reference motif; motif
+width 19; seed 0. Negatives are non-peak flanks 1.5–3 kb from each summit, GC-matched.
+Training on all chromosomes except chr8 and chr9 (5,557 positives / 5,557 negatives);
+testing on chr8 and chr9 (443 / 443). Full output:
+[`results/real_CTCF_K562/summary.md`](results/real_CTCF_K562/summary.md).
+
+**Held-out performance (chr8, chr9)**
+
+| model | AUROC | AUPRC |
+|---|---|---|
+| GC only | 0.498 | 0.492 |
+| 6-mer LR | 0.876 | 0.879 |
+| PWM (Gibbs) | 0.976 | 0.977 |
+| Dinucleotide (EM) | 0.986 | 0.988 |
+| CNN | 0.989 | 0.991 |
+
+**Paired bootstrap on the test set** (500 resamples, AUROC difference)
+
+| comparison | mean diff | 95% CI |
+|---|---|---|
+| PWM (Gibbs) − 6-mer LR | +0.100 | [+0.076, +0.123] |
+| Dinucleotide (EM) − PWM (Gibbs) | +0.010 | [+0.004, +0.017] |
+| CNN − PWM (Gibbs) | +0.013 | [+0.006, +0.020] |
+| CNN − 6-mer LR | +0.113 | [+0.091, +0.135] |
+
+**Learned motif vs. JASPAR `MA0139.1`** (similarity, 1 = identical; random-PWM baseline ≈ 0.56)
+
+| learned motif | similarity |
+|---|---|
+| PWM (Gibbs) | 0.956 |
+| Dinucleotide (column marginals) | 0.954 |
+| CNN filter 15 | 0.917 |
+
+![CTCF logos](results/real_CTCF_K562/logos.png)
+
+What this run shows:
+
+* **The sampler recovers CTCF without being told what it is.** The unsupervised Gibbs PWM
+  (consensus `nGGCGCCCCCTGGTGGCCn`, the reverse-complement orientation of `MA0139.1`) has
+  similarity 0.956 to the JASPAR matrix, against a random-PWM baseline of 0.56. It estimates
+  that 97% of these strong peaks carry the motif (γ = 0.97).
+* **The negatives are well matched.** GC content alone is at chance (0.498 AUROC), so the
+  models are not separating peaks from background by composition.
+* **A degenerate motif beats short exact words by a wide margin** (PWM − 6-mer LR: +0.100
+  AUROC, 95% CI [+0.076, +0.123]), as in the simulation.
+* **The dinucleotide model improves on the PWM** (+0.010, CI [+0.004, +0.017]). In the
+  simulation it helped only when the planted motif had adjacent-position dependencies, so this
+  is consistent with such dependencies in real CTCF sites; this run alone does not prove it.
+* **The small CNN is slightly ahead of the PWM** (+0.013, CI [+0.006, +0.020]). The CNN and the
+  dinucleotide model were not compared directly.
+
+Caveats: one factor, one cell line, one seed, and 443 test peaks. CTCF is an easy factor (a
+long, strong motif in almost every strong peak), so every motif model is near the top of the
+scale and the differences between them are about 0.01 AUROC. A factor with a shorter or less
+dominant motif (for example GATA1 or TAL1 in K562) is the next test.
 <!-- REAL-DATA-RESULTS:END -->
 
 ## Reproduce
@@ -146,7 +201,8 @@ Details and the maths: [`docs/METHODS.md`](docs/METHODS.md).
 
 ## Limitations
 
-* Synthetic motifs and a simulated background; nothing here demonstrates behaviour on real TFs.
+* The key findings use synthetic motifs and a simulated background. Real data so far is one
+  factor (CTCF, K562), one seed, and CTCF is an easy factor for every motif model.
 * The motif width is an input (no model-selection over widths).
 * At most one site per sequence (ZOOPS); no phylogenetic conservation; repeats not masked.
 * The CNN is small and untuned; the PWM/dinucleotide pseudo-counts are fixed defaults.
@@ -159,7 +215,7 @@ src/tfbind/   seqio  background  pwm  sitemodels  gibbs  models  evaluate  simul
 scripts/      run_benchmark.py  make_figures.py  run_real.py  make_toy_genome.py
 tests/        44 tests: brute-force checks of the maths, simulator fidelity, regression tests
 docs/         METHODS.md
-results/      raw_*.csv, summary_tables.md, figures/
+results/      raw_*.csv, summary_tables.md, figures/, real_<name>/ (real-data runs)
 ```
 
 ## References
