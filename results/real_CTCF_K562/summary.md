@@ -27,10 +27,10 @@
 | CNN − 6-mer LR | +0.1134 | [+0.0907, +0.1352] | yes |
 
 
-### Similarity to JASPAR (1 = identical; random-PWM baseline ≈ 0.562)
+### Similarity to JASPAR (1 = identical; random-PWM baseline ≈ 0.571)
 
 | learned motif | similarity |
 |---|---|
-| PWM (Gibbs) | 0.956 |
-| Dinucleotide (column marginals) | 0.954 |
-| CNN filter 15 | 0.917 |
+| PWM (Gibbs) | 0.949 |
+| Dinucleotide (column marginals) | 0.947 |
+| CNN filter 15 | 0.904 |
