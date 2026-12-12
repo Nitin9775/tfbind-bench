@@ -85,7 +85,8 @@ GC-matched), 3 seeds × {independent, dependent} motif = 6 runs per fraction. Fu
 <!-- REAL-DATA-RESULTS:START -->
 ### CTCF in K562
 
-Input: an ENCODE CTCF ChIP-seq narrowPeak file for K562 (GRCh38), the 6,000 strongest peaks
+Input: ENCODE CTCF ChIP-seq peaks for K562, GRCh38 narrowPeak file
+[`ENCFF016NHU`](https://www.encodeproject.org/files/ENCFF016NHU/); the 6,000 strongest peaks
 by signalValue, 200 bp around each summit; JASPAR `MA0139.1` as the reference motif; motif
 width 19; seed 0. Negatives are non-peak flanks 1.5–3 kb from each summit, GC-matched.
 Training on all chromosomes except chr8 and chr9 (5,557 positives / 5,557 negatives);
@@ -111,13 +112,13 @@ testing on chr8 and chr9 (443 / 443). Full output:
 | CNN − PWM (Gibbs) | +0.013 | [+0.006, +0.020] |
 | CNN − 6-mer LR | +0.113 | [+0.091, +0.135] |
 
-**Learned motif vs. JASPAR `MA0139.1`** (similarity, 1 = identical; random-PWM baseline ≈ 0.56)
+**Learned motif vs. JASPAR `MA0139.1`** (similarity, 1 = identical; random-PWM baseline ≈ 0.57)
 
 | learned motif | similarity |
 |---|---|
-| PWM (Gibbs) | 0.956 |
-| Dinucleotide (column marginals) | 0.954 |
-| CNN filter 15 | 0.917 |
+| PWM (Gibbs) | 0.949 |
+| Dinucleotide (column marginals) | 0.947 |
+| CNN filter 15 | 0.904 |
 
 ![CTCF logos](results/real_CTCF_K562/logos.png)
 
@@ -125,7 +126,7 @@ What this run shows:
 
 * **The sampler recovers CTCF without being told what it is.** The unsupervised Gibbs PWM
   (consensus `nGGCGCCCCCTGGTGGCCn`, the reverse-complement orientation of `MA0139.1`) has
-  similarity 0.956 to the JASPAR matrix, against a random-PWM baseline of 0.56. It estimates
+  similarity 0.949 to the JASPAR matrix, against a random-PWM baseline of 0.57. It estimates
   that 97% of these strong peaks carry the motif (γ = 0.97).
 * **The negatives are well matched.** GC content alone is at chance (0.498 AUROC), so the
   models are not separating peaks from background by composition.
@@ -158,6 +159,7 @@ python scripts/make_figures.py --logos         # figures + results/summary_table
 1. **Peaks.** On the [ENCODE portal](https://www.encodeproject.org/) search *Assay: ChIP-seq*,
    a *Target* (e.g. CTCF), a *Biosample* (e.g. K562), *Genome assembly: GRCh38*. Download a
    **bed narrowPeak** file (an IDR-thresholded / optimal peak set is a good choice), e.g. `peaks.bed.gz`.
+   The CTCF run above used `ENCFF016NHU`.
 2. **Genome.** `wget https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz && gunzip hg38.fa.gz`
    (`pyfaidx` builds the index on first use).
 3. **Reference motif** (optional but recommended as a sanity check): download the factor's matrix
