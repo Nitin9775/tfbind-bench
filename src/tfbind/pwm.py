@@ -107,13 +107,13 @@ def similarity_null(a: np.ndarray, n: int = 200, seed: int = 0) -> float:
 def read_jaspar(path) -> tuple[str, np.ndarray]:
     """Parse a single-matrix JASPAR-format file (``.jaspar`` / ``.pfm``) into a (w, 4) PWM."""
     name, rows = "", {}
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line:
                 continue
             if line.startswith(">"):
-                name = line[1:].strip()
+                name = " ".join(line[1:].split())   # tabs would show as a box in plot titles
                 continue
             letter = line[0].upper()
             nums = line.replace("[", " ").replace("]", " ")[1:].split()

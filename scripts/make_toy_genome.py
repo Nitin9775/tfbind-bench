@@ -63,13 +63,13 @@ def main():
             peak_lines.append(f"{c}\t{cen - 150}\t{cen + 150}\tpeak{len(peak_lines)}\t0\t.\t"
                               f"{sig:.3f}\t5\t5\t150")
         fasta.append(f">{c}\n" + "\n".join(decode(chrom[i:i + 60]) for i in range(0, len(chrom), 60)))
-    (out / "toy_genome.fa").write_text("\n".join(fasta) + "\n")
-    (out / "toy_peaks.narrowPeak").write_text("\n".join(peak_lines) + "\n")
+    (out / "toy_genome.fa").write_text("\n".join(fasta) + "\n", encoding="utf-8")
+    (out / "toy_peaks.narrowPeak").write_text("\n".join(peak_lines) + "\n", encoding="utf-8")
     pwm = motif.effective_pwm()
     counts = np.round(pwm * 1000).astype(int)
     jas = ">MA_TOY.1 SynthMotif-A\n" + "\n".join(
         f"{b} [ " + " ".join(str(v) for v in counts[:, i]) + " ]" for i, b in enumerate("ACGT")) + "\n"
-    (out / "toy_motif.jaspar").write_text(jas)
+    (out / "toy_motif.jaspar").write_text(jas, encoding="utf-8")
     print(f"wrote {out}/toy_genome.fa, toy_peaks.narrowPeak, toy_motif.jaspar "
           f"({len(peak_lines)} peaks)")
 

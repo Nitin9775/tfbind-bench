@@ -91,7 +91,9 @@ def main():
     ch, st, en = peak_windows(top, a.width)
     Xp, keep = fetch_windows(a.genome, ch, st, en)
     pos_chr = ch[keep]
-    print(f"positives: {len(Xp)} peaks of {len(top)} (others ran off a chromosome or had N)")
+    dropped = len(top) - len(Xp)
+    print(f"positives: {len(Xp)} peaks of {len(top)}"
+          + (f" ({dropped} dropped: ran off a chromosome or contained N)" if dropped else ""))
 
     # ---- 2. negatives: nearby non-peak flanks ---------------------------------------------
     rep = np.repeat(np.arange(len(top)), a.neg_ratio)
@@ -211,7 +213,7 @@ def main():
 {chr(10).join(cmp_rows)}
 {jaspar_line}
 {extra_md}"""
-    (out / "summary.md").write_text(md)
+    (out / "summary.md").write_text(md, encoding="utf-8")
     print(f"\nwrote {out}/summary.md, metrics.csv, logos.png")
 
 

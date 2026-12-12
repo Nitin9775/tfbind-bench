@@ -201,7 +201,7 @@ def tables(df, dfw, out):
                     lines.append(f"| {'dependent' if dep else 'independent'} | {int(f * 100)}% | {key} | "
                                  f"{a.mean():.3f} | {b.mean():.3f} | {dlt.mean():+.4f} ± {dlt.std():.4f} | "
                                  f"{int((dlt > 0).sum())}/{len(dlt)} |")
-    (out / "summary_tables.md").write_text("\n".join(lines) + "\n")
+    (out / "summary_tables.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def logos(out):
